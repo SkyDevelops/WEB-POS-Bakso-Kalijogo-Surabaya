@@ -1,15 +1,19 @@
 import MenuCard from '../components/MenuCard.jsx'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ShoppingCart } from 'lucide-react'
-import { menuItems, restaurantProfile } from '../data.js'
+import { restaurantProfile } from '../data.js'
+import { listenMenus } from '../services/menuService.js'
 import { formatCurrency } from '../utils/formatCurrency.js'
 
 export default function Menu({ orderType = 'online' }) {
   const navigate = useNavigate()
+  const [menus, setMenus] = useState([])
   const [cart, setCart] = useState([])
   const totalItems = cart.reduce((sum, item) => sum + item.qty, 0)
   const totalPrice = cart.reduce((sum, item) => sum + item.qty * item.price, 0)
+
+  useEffect(() => listenMenus(setMenus), [])
 
   function addToCart(menu) {
     setCart((current) => {
@@ -48,7 +52,7 @@ export default function Menu({ orderType = 'online' }) {
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {menuItems.map((menu) => (
+        {menus.filter((menu) => menu.isAvailable !== false).map((menu) => (
           <MenuCard key={menu.id} menu={menu} onAdd={addToCart} />
         ))}
       </div>

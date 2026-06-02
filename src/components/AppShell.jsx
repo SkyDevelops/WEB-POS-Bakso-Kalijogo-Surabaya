@@ -4,9 +4,9 @@ import MobileBottomNav from './MobileBottomNav.jsx'
 
 export default function AppShell() {
   return (
-    <div className="min-h-screen bg-[#f4efe2]">
+    <div className="min-h-screen bg-[var(--page)] text-[var(--text)]">
       <Navbar />
-      <main className="pb-20 md:pb-0">
+      <main className="pb-32 md:pb-0">
         <Outlet />
       </main>
       <MobileBottomNav />

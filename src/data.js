@@ -1,3 +1,5 @@
+import locationImageUrl from '../images/foto-resto.jpg'
+
 export const restaurantProfile = {
   name: 'Bakso Kalijogo',
   tagline: 'Bakso hangat, menu digital, pesan lebih cepat.',
@@ -7,7 +9,7 @@ export const restaurantProfile = {
     'Bakso Kalijogo berdiri pada 12 Oktober 2022 sebagai usaha makanan dan minuman yang melayani warga sekitar serta santri Pondok Pesantren. Website ini dibuat agar pelanggan bisa melihat menu, memilih pesanan, dan melakukan checkout dengan lebih mudah.',
   address: 'Jl. Simo Kalangan, Kel. Simomulyo, Kec. Sukomanunggal, Surabaya, Jawa Timur 60281',
   googleMapsUrl: 'https://maps.google.com/?q=Bakso%20Kalijogo%20Surabaya',
-  locationImageUrl: '',
+  locationImageUrl,
   openHours: '09.00 - 20.00 WIB',
   establishedAt: '12 Oktober 2022',
   employeeCount: '4 orang',

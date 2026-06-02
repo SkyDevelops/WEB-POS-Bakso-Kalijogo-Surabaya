@@ -1,4 +1,4 @@
-import { addDoc, collection, onSnapshot, orderBy, query, serverTimestamp } from 'firebase/firestore'
+import { addDoc, collection, doc, onSnapshot, orderBy, query, serverTimestamp, updateDoc } from 'firebase/firestore'
 import { db } from './firebase.js'
 
 export async function createOrder(order) {
@@ -20,5 +20,19 @@ export function listenOrders(callback) {
     }))
 
     callback(orders)
+  })
+}
+
+export async function updateOrderStatus(orderId, orderStatus) {
+  await updateDoc(doc(db, 'orders', orderId), {
+    orderStatus,
+    updatedAt: serverTimestamp(),
+  })
+}
+
+export async function updatePaymentStatus(orderId, paymentStatus) {
+  await updateDoc(doc(db, 'orders', orderId), {
+    paymentStatus,
+    updatedAt: serverTimestamp(),
   })
 }

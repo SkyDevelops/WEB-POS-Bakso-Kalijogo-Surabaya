@@ -5,9 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "dev:admin": "vite --host 127.0.0.1 --port 5174",
     "build": "vite build",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "preview:admin": "vite preview --host 127.0.0.1 --port 4174"
   },
   "dependencies": {
     "firebase": "^12.13.0",

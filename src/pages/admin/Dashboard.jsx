@@ -44,50 +44,59 @@ export default function Dashboard() {
   const latestAdminFlowOrders = orders.filter(needsAdminFlow).slice(0, 4)
 
   return (
-    <section className="min-h-screen px-3 py-4 sm:px-4 md:px-8 md:py-6">
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+    <section className="min-h-screen px-3 py-3 sm:px-5 md:px-8 md:py-6">
+      {/* Header */}
+      <div className="flex items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-semibold text-[#176b4d]">POS Admin</p>
-          <h1 className="text-2xl font-black tracking-tight">Dashboard</h1>
-          <p className="mt-1 text-sm leading-6 text-slate-600">Ringkasan pesanan online, QR meja, dan omzet hari ini.</p>
+          <p className="text-xs font-semibold text-[#176b4d]">POS Admin</p>
+          <h1 className="text-xl font-black tracking-tight sm:text-2xl">Dashboard</h1>
+          <p className="mt-0.5 text-xs leading-5 text-slate-500 sm:text-sm">Ringkasan pesanan & omzet hari ini.</p>
         </div>
-        <Link to="/admin/orders" className="inline-flex min-h-11 items-center justify-center rounded-md bg-[#176b4d] px-4 py-2.5 text-sm font-bold text-white">
+        <Link
+          to="/admin/orders"
+          className="shrink-0 inline-flex items-center justify-center rounded-lg bg-[#176b4d] px-3 py-2 text-xs font-bold text-white sm:px-4 sm:text-sm"
+        >
           Buka Pesanan
         </Link>
       </div>
 
-      <div className="mt-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {/* Stat Cards */}
+      <div className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {cards.map((card) => {
           const Icon = card.icon
           return (
-            <div key={card.label} className="rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-              <div className={`grid h-10 w-10 place-items-center rounded-md ${card.tone}`}>
-                <Icon size={20} />
+            <div key={card.label} className="rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+              <div className={`grid h-8 w-8 place-items-center rounded-lg ${card.tone}`}>
+                <Icon size={16} />
               </div>
-              <p className="mt-4 text-sm text-slate-500">{card.label}</p>
-              <p className="mt-1 text-3xl font-black">{card.value}</p>
+              <p className="mt-2.5 text-xs text-slate-500 sm:text-sm">{card.label}</p>
+              <p className="mt-0.5 text-2xl font-black sm:text-3xl">{card.value}</p>
             </div>
           )
         })}
       </div>
 
-      <div className="mt-5 rounded-lg border border-slate-200 bg-white p-4 shadow-sm">
-        <p className="text-sm text-slate-500">Omzet selesai hari ini</p>
-        <p className="mt-1 text-3xl font-black">{formatCurrency(summary.todayRevenue)}</p>
-        <p className="mt-2 text-sm leading-6 text-slate-600">Dihitung dari pesanan dengan status Selesai pada tanggal hari ini.</p>
+      {/* Omzet */}
+      <div className="mt-3 rounded-xl border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
+        <p className="text-xs text-slate-500 sm:text-sm">Omzet selesai hari ini</p>
+        <p className="mt-0.5 text-2xl font-black text-[#176b4d] sm:text-3xl">{formatCurrency(summary.todayRevenue)}</p>
+        <p className="mt-1 text-xs leading-5 text-slate-500">Pesanan dengan status Selesai pada tanggal hari ini.</p>
       </div>
 
-      <div className="mt-6">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-black">Pesanan Aktif Terbaru</h2>
-          <Link to="/admin/orders" className="text-sm font-bold text-[#176b4d]">Lihat semua</Link>
+      {/* Pesanan Terbaru */}
+      <div className="mt-4">
+        <div className="mb-2.5 flex items-center justify-between">
+          <h2 className="text-sm font-black sm:text-base">Pesanan Aktif Terbaru</h2>
+          <Link to="/admin/orders" className="text-xs font-bold text-[#176b4d] sm:text-sm">
+            Lihat semua
+          </Link>
         </div>
-        <div className="grid gap-3 lg:grid-cols-2">
+        <div className="grid gap-2.5 lg:grid-cols-2">
           {latestAdminFlowOrders.map((order) => (
             <OrderCard key={order.id} order={order} />
           ))}
           {!latestAdminFlowOrders.length ? (
-            <div className="rounded-lg border border-dashed border-slate-300 bg-white p-5 text-sm text-slate-600">
+            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-4 text-xs text-slate-500 sm:text-sm">
               Belum ada pesanan online atau QR meja yang perlu diproses.
             </div>
           ) : null}

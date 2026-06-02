@@ -6,13 +6,16 @@
   "scripts": {
     "dev": "vite",
     "dev:admin": "vite --host 127.0.0.1 --port 5174",
+    "dev:qr": "vite --host 0.0.0.0 --port 5175",
     "build": "vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "preview:admin": "vite preview --host 127.0.0.1 --port 4174"
+    "preview:admin": "vite preview --host 127.0.0.1 --port 4174",
+    "preview:qr": "vite preview --host 0.0.0.0 --port 4175"
   },
   "dependencies": {
     "firebase": "^12.13.0",
+    "html5-qrcode": "^2.3.8",
     "jspdf": "^4.2.1",
     "jspdf-autotable": "^5.0.7",
     "lucide-react": "^1.14.0",

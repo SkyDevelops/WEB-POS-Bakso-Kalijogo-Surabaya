@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
-import { CheckCircle2, Clock3, MapPin, Phone, RefreshCw, XCircle } from 'lucide-react'
+import { CheckCircle2, Clock3, MapPin, Phone, RefreshCw, ScanLine, XCircle } from 'lucide-react'
 import OrderCard from '../../components/OrderCard.jsx'
+import QrScanner from '../../components/QrScanner.jsx'
 import StatusBadge from '../../components/StatusBadge.jsx'
 import { listenOrders, updateOrderStatus, updatePaymentStatus } from '../../services/orderService.js'
 import { formatCurrency } from '../../utils/formatCurrency.js'
@@ -35,6 +36,8 @@ export default function Orders() {
   const [activeStatus, setActiveStatus] = useState('Semua')
   const [isUpdating, setIsUpdating] = useState(false)
   const [error, setError] = useState('')
+  const [showScanner, setShowScanner] = useState(false)
+  const [manualCode, setManualCode] = useState('')
 
   useEffect(() => {
     const unsubscribe = listenOrders((incomingOrders) => {
@@ -81,14 +84,75 @@ export default function Orders() {
     }
   }
 
+  function handleScan(decodedText) {
+    if (!decodedText) return
+    const orderCode = decodedText.trim()
+    const foundOrder = orders.find((o) => o.orderCode === orderCode)
+    
+    if (foundOrder) {
+      setSelectedOrder(foundOrder)
+      setActiveStatus('Semua')
+      setShowScanner(false)
+      setError('')
+    } else {
+      setError(`Pesanan dengan kode ${orderCode} tidak ditemukan.`)
+    }
+  }
+
+  function submitManualCode(e) {
+    e.preventDefault()
+    handleScan(manualCode)
+    setManualCode('')
+  }
+
   return (
     <section className="min-h-screen px-3 py-4 sm:px-4 md:px-8 md:py-6">
-      <div className="mb-4">
-        <p className="text-sm font-semibold text-[#176b4d]">POS Admin</p>
-        <h1 className="text-2xl font-black tracking-tight">Daftar Pesanan</h1>
-        <p className="mt-1 text-sm leading-6 text-slate-600">
-          Pantau pesanan online, QR meja, dan riwayat transaksi kasir offline.
-        </p>
+      {showScanner && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-slate-900/50 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm overflow-hidden rounded-xl bg-white shadow-xl">
+            <div className="flex items-center justify-between border-b border-slate-200 p-4">
+              <h2 className="font-black text-slate-800">Scan QR Pesanan</h2>
+              <button onClick={() => setShowScanner(false)} className="text-slate-500 hover:text-slate-700">
+                <XCircle size={24} />
+              </button>
+            </div>
+            <div className="p-4">
+              <QrScanner onScan={handleScan} />
+              <div className="mt-4 border-t border-slate-200 pt-4">
+                <p className="mb-2 text-xs font-bold text-slate-500">Atau masukkan kode manual:</p>
+                <form onSubmit={submitManualCode} className="flex gap-2">
+                  <input
+                    type="text"
+                    value={manualCode}
+                    onChange={(e) => setManualCode(e.target.value)}
+                    placeholder="Contoh: BK-XXX..."
+                    className="flex-1 rounded-md border border-slate-200 px-3 py-2 text-sm outline-none focus:border-[#176b4d]"
+                  />
+                  <button type="submit" className="rounded-md bg-[#176b4d] px-3 py-2 text-sm font-bold text-white">
+                    Cari
+                  </button>
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-sm font-semibold text-[#176b4d]">POS Admin</p>
+          <h1 className="text-2xl font-black tracking-tight">Daftar Pesanan</h1>
+          <p className="mt-1 text-sm leading-6 text-slate-600">
+            Pantau pesanan online, QR meja, dan riwayat transaksi kasir offline.
+          </p>
+        </div>
+        <button
+          onClick={() => setShowScanner(true)}
+          className="inline-flex items-center justify-center gap-2 rounded-md bg-[#176b4d] px-5 py-2.5 text-sm font-black text-white hover:bg-[#12573e]"
+        >
+          <ScanLine size={18} />
+          Scan QR Pelanggan
+        </button>
       </div>
 
       <div className="mb-4 flex gap-2 overflow-x-auto pb-1">

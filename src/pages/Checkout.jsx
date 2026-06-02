@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Bike, CreditCard, Landmark, PackageCheck, QrCode, ShoppingCart, Store } from 'lucide-react'
+import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { Banknote, Bike, CreditCard, Landmark, PackageCheck, QrCode, ShoppingCart, Store } from 'lucide-react'
 import DeliveryMapPicker from '../components/DeliveryMapPicker.jsx'
 import { restaurantProfile } from '../data.js'
 import { createOrder } from '../services/orderService.js'
@@ -16,6 +16,13 @@ function readCheckoutCart() {
 }
 
 const paymentOptions = [
+  {
+    value: 'Cash di Kasir',
+    label: 'Cash di Kasir',
+    description: 'Bayar tunai langsung di kasir dengan menunjukkan QR pesanan.',
+    icon: Banknote,
+    forDineInOnly: true,
+  },
   {
     value: 'QRIS',
     label: 'QRIS',
@@ -53,9 +60,14 @@ const deliveryOptions = [
 
 export default function Checkout() {
   const navigate = useNavigate()
+  const location = useLocation()
+  
+  const orderType = location.state?.orderType || 'online'
+  const tableNumber = location.state?.tableNumber || null
+
   const [cart] = useState(readCheckoutCart)
-  const [paymentMethod, setPaymentMethod] = useState('QRIS')
-  const [deliveryMethod, setDeliveryMethod] = useState('Gojek')
+  const [paymentMethod, setPaymentMethod] = useState(orderType === 'dine_in' ? 'Cash di Kasir' : 'QRIS')
+  const [deliveryMethod, setDeliveryMethod] = useState(orderType === 'dine_in' ? 'Makan di Tempat' : 'Gojek')
   const [customerName, setCustomerName] = useState('')
   const [phone, setPhone] = useState('')
   const [customerAddress, setCustomerAddress] = useState('')
@@ -80,12 +92,12 @@ export default function Checkout() {
       return
     }
 
-    if (!customerName.trim() || !phone.trim()) {
+    if (orderType !== 'dine_in' && (!customerName.trim() || !phone.trim())) {
       setError('Nama dan nomor WhatsApp wajib diisi.')
       return
     }
 
-    if (deliveryMethod !== 'Ambil di Tempat' && (!customerAddress.trim() || !customerLocation)) {
+    if (orderType !== 'dine_in' && deliveryMethod !== 'Ambil di Tempat' && (!customerAddress.trim() || !customerLocation)) {
       setError('Alamat dan titik lokasi peta wajib diisi untuk pengiriman Gojek atau Grab.')
       return
     }
@@ -95,16 +107,16 @@ export default function Checkout() {
     try {
       const order = {
         orderCode,
-        orderType: 'online',
-        source: 'website',
-        customerName: customerName.trim(),
-        customerPhone: phone.trim(),
+        orderType,
+        source: orderType === 'dine_in' ? 'qr_meja' : 'website',
+        customerName: orderType === 'dine_in' ? `Meja ${tableNumber}` : customerName.trim(),
+        customerPhone: orderType === 'dine_in' ? '-' : phone.trim(),
         customerAddress: customerAddress.trim(),
         customerMapsUrl: customerMapsUrl.trim(),
         customerLocation,
         addressNote: addressNote.trim(),
         note: note.trim(),
-        tableNumber: null,
+        tableNumber,
         items: cart,
         totalItems,
         totalPrice,
@@ -131,9 +143,13 @@ export default function Checkout() {
           <Link to="/#keranjang" className="text-sm font-bold text-[#2f6b4f]">
             Kembali ke keranjang
           </Link>
-          <h1 className="mt-3 text-3xl font-black leading-tight text-[#2f291f] sm:text-4xl">Checkout Pesanan Online</h1>
+          <h1 className="mt-3 text-3xl font-black leading-tight text-[#2f291f] sm:text-4xl">
+            {orderType === 'dine_in' ? `Pesanan Meja ${tableNumber || ''}` : 'Checkout Pesanan Online'}
+          </h1>
           <p className="mt-2 max-w-2xl text-base leading-7 text-[#6d6252]">
-            Pilih pembayaran, pengiriman, lalu isi data pelanggan untuk membuat pesanan.
+            {orderType === 'dine_in' 
+              ? 'Pilih pembayaran dan isi data untuk menyelesaikan pesanan meja Anda.'
+              : 'Pilih pembayaran, pengiriman, lalu isi data pelanggan untuk membuat pesanan.'}
           </p>
         </div>
 
@@ -143,7 +159,9 @@ export default function Checkout() {
               <fieldset>
                 <legend className="text-base font-black text-[#2f291f]">1. Pembayaran</legend>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2">
-                  {paymentOptions.map((option) => {
+                  {paymentOptions
+                    .filter((opt) => orderType === 'dine_in' || !opt.forDineInOnly)
+                    .map((option) => {
                     const Icon = option.icon
                     const isSelected = paymentMethod === option.value
                     return (
@@ -176,7 +194,7 @@ export default function Checkout() {
                 </div>
               </fieldset>
 
-              <fieldset>
+              <fieldset className={orderType === 'dine_in' ? 'hidden' : 'block'}>
                 <legend className="text-base font-black text-[#2f291f]">2. Pengiriman</legend>
                 <div className="mt-3 grid gap-3 sm:grid-cols-3">
                   {deliveryOptions.map((option) => {
@@ -210,25 +228,29 @@ export default function Checkout() {
                 </div>
               </fieldset>
 
-              <label className="grid gap-2">
-                <span className="text-base font-black text-[#2f291f]">3. Nama pelanggan</span>
-                <input
-                  value={customerName}
-                  onChange={(event) => setCustomerName(event.target.value)}
-                  className="rounded-md border border-[#d8c8aa] bg-[#fffdf7] px-3 py-2.5 text-[#2f291f] outline-none focus:border-[#2f6b4f] sm:py-3"
-                  placeholder="Contoh: Tegar"
-                />
-              </label>
+              {orderType !== 'dine_in' && (
+                <>
+                  <label className="grid gap-2">
+                    <span className="text-base font-black text-[#2f291f]">3. Nama pelanggan</span>
+                    <input
+                      value={customerName}
+                      onChange={(event) => setCustomerName(event.target.value)}
+                      className="rounded-md border border-[#d8c8aa] bg-[#fffdf7] px-3 py-2.5 text-[#2f291f] outline-none focus:border-[#2f6b4f] sm:py-3"
+                      placeholder="Contoh: Tegar"
+                    />
+                  </label>
 
-              <label className="grid gap-2">
-                <span className="text-base font-black text-[#2f291f]">4. No WA</span>
-                <input
-                  value={phone}
-                  onChange={(event) => setPhone(event.target.value)}
-                  className="rounded-md border border-[#d8c8aa] bg-[#fffdf7] px-3 py-2.5 text-[#2f291f] outline-none focus:border-[#2f6b4f] sm:py-3"
-                  placeholder="Contoh: 081234567890"
-                />
-              </label>
+                  <label className="grid gap-2">
+                    <span className="text-base font-black text-[#2f291f]">4. No WA</span>
+                    <input
+                      value={phone}
+                      onChange={(event) => setPhone(event.target.value)}
+                      className="rounded-md border border-[#d8c8aa] bg-[#fffdf7] px-3 py-2.5 text-[#2f291f] outline-none focus:border-[#2f6b4f] sm:py-3"
+                      placeholder="Contoh: 081234567890"
+                    />
+                  </label>
+                </>
+              )}
 
               <label className="grid gap-2">
                 <span className="text-base font-black text-[#2f291f]">5. Catatan pesanan</span>
@@ -240,45 +262,47 @@ export default function Checkout() {
                 />
               </label>
 
-              <div className="grid gap-2">
-                <span className="text-base font-black text-[#2f291f]">6. Alamat</span>
-                <textarea
-                  value={customerAddress}
-                  onChange={(event) => setCustomerAddress(event.target.value)}
-                  className="min-h-24 rounded-md border border-[#d8c8aa] bg-[#fffdf7] px-3 py-2.5 text-[#2f291f] outline-none focus:border-[#2f6b4f] sm:min-h-28 sm:py-3"
-                  placeholder="Contoh: Jl. Simo Kalangan No. 10, depan warung kopi"
-                />
-                <span className="text-sm leading-6 text-[#6d6252]">
-                  Wajib diisi jika memilih Gojek atau Grab. Boleh dikosongkan jika ambil di tempat.
-                </span>
-              </div>
+              <div className={orderType === 'dine_in' ? 'hidden' : 'grid gap-5'}>
+                <div className="grid gap-2">
+                  <span className="text-base font-black text-[#2f291f]">6. Alamat</span>
+                  <textarea
+                    value={customerAddress}
+                    onChange={(event) => setCustomerAddress(event.target.value)}
+                    className="min-h-24 rounded-md border border-[#d8c8aa] bg-[#fffdf7] px-3 py-2.5 text-[#2f291f] outline-none focus:border-[#2f6b4f] sm:min-h-28 sm:py-3"
+                    placeholder="Contoh: Jl. Simo Kalangan No. 10, depan warung kopi"
+                  />
+                  <span className="text-sm leading-6 text-[#6d6252]">
+                    Wajib diisi jika memilih Gojek atau Grab. Boleh dikosongkan jika ambil di tempat.
+                  </span>
+                </div>
 
-              <div className="grid gap-2">
-                <span className="text-base font-black text-[#2f291f]">7. Titik alamat pengiriman</span>
-                <DeliveryMapPicker
-                  value={customerLocation}
-                  onChange={(location) => {
-                    setCustomerLocation({ lat: location.lat, lng: location.lng })
-                    setCustomerMapsUrl(location.mapsUrl)
-                    if (location.address) {
-                      setCustomerAddress(location.address)
-                    }
-                  }}
-                />
-                <span className="text-sm leading-6 text-[#6d6252]">
-                  Cari alamat, klik peta, atau geser marker untuk menentukan titik pengiriman dengan OpenStreetMap.
-                </span>
-              </div>
+                <div className="grid gap-2">
+                  <span className="text-base font-black text-[#2f291f]">7. Titik alamat pengiriman</span>
+                  <DeliveryMapPicker
+                    value={customerLocation}
+                    onChange={(location) => {
+                      setCustomerLocation({ lat: location.lat, lng: location.lng })
+                      setCustomerMapsUrl(location.mapsUrl)
+                      if (location.address) {
+                        setCustomerAddress(location.address)
+                      }
+                    }}
+                  />
+                  <span className="text-sm leading-6 text-[#6d6252]">
+                    Cari alamat, klik peta, atau geser marker untuk menentukan titik pengiriman dengan OpenStreetMap.
+                  </span>
+                </div>
 
-              <label className="grid gap-2">
-                <span className="text-base font-black text-[#2f291f]">8. Patokan alamat</span>
-                <textarea
-                  value={addressNote}
-                  onChange={(event) => setAddressNote(event.target.value)}
-                  className="min-h-20 rounded-md border border-[#d8c8aa] bg-[#fffdf7] px-3 py-2.5 text-[#2f291f] outline-none focus:border-[#2f6b4f] sm:py-3"
-                  placeholder="Contoh: rumah pagar hijau, dekat masjid, masuk gang kecil"
-                />
-              </label>
+                <label className="grid gap-2">
+                  <span className="text-base font-black text-[#2f291f]">8. Patokan alamat</span>
+                  <textarea
+                    value={addressNote}
+                    onChange={(event) => setAddressNote(event.target.value)}
+                    className="min-h-20 rounded-md border border-[#d8c8aa] bg-[#fffdf7] px-3 py-2.5 text-[#2f291f] outline-none focus:border-[#2f6b4f] sm:py-3"
+                    placeholder="Contoh: rumah pagar hijau, dekat masjid, masuk gang kecil"
+                  />
+                </label>
+              </div>
             </div>
 
             <div className="mt-5 rounded-lg bg-[#eadfca] p-3 sm:p-4">
@@ -287,6 +311,7 @@ export default function Checkout() {
                 <div>
                   <p className="font-bold">Pembayaran: {paymentMethod}</p>
                   <p className="mt-1 font-bold">Pengiriman: {deliveryMethod}</p>
+                  {orderType === 'dine_in' && <p className="mt-1 font-bold">Meja: {tableNumber}</p>}
                   <p className="mt-1 text-sm leading-6 text-[#6d6252]">
                     {restaurantProfile.payment.instruction}
                   </p>
@@ -341,10 +366,18 @@ export default function Checkout() {
                 <span>Pembayaran</span>
                 <strong>{paymentMethod}</strong>
               </div>
-              <div className="flex justify-between gap-4">
-                <span>Pengiriman</span>
-                <strong>{deliveryMethod}</strong>
-              </div>
+              {orderType !== 'dine_in' && (
+                <div className="flex justify-between gap-4">
+                  <span>Pengiriman</span>
+                  <strong>{deliveryMethod}</strong>
+                </div>
+              )}
+              {orderType === 'dine_in' && (
+                <div className="flex justify-between gap-4">
+                  <span>Meja</span>
+                  <strong>{tableNumber}</strong>
+                </div>
+              )}
               <div className="flex justify-between border-t border-[#d8c8aa] pt-3 text-base">
                 <span>Total bayar</span>
                 <strong>{formatCurrency(totalPrice)}</strong>

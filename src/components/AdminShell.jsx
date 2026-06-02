@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom'
-import { ClipboardList, LayoutDashboard, LogOut, MenuSquare, ReceiptText, Settings, Store } from 'lucide-react'
+import { ClipboardList, LayoutDashboard, LogOut, MenuSquare, QrCode, ReceiptText, Settings, Store } from 'lucide-react'
 import { logoutAdmin } from '../services/adminAuth.js'
 
 const links = [
@@ -7,6 +7,7 @@ const links = [
   { to: '/admin/orders', label: 'Pesanan', icon: ClipboardList },
   { to: '/admin/cashier', label: 'Kasir', icon: Store },
   { to: '/admin/menus', label: 'Menu', icon: MenuSquare },
+  { to: '/admin/tables', label: 'QR Meja', icon: QrCode },
   { to: '/admin/reports', label: 'Laporan', icon: ReceiptText },
   { to: '/admin/settings', label: 'Setting', icon: Settings },
 ]
@@ -19,7 +20,7 @@ export default function AdminShell() {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <aside className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white md:inset-y-0 md:left-0 md:right-auto md:w-64 md:border-r md:border-t-0">
+      <aside className="fixed inset-x-0 bottom-0 z-20 border-t border-slate-200 bg-white md:inset-y-0 md:left-0 md:right-auto md:w-64 md:border-r md:border-t-0 print:hidden">
         <div className="hidden border-b border-slate-200 p-5 md:block">
           <p className="text-sm font-semibold text-[#176b4d]">Bakso Kalijogo</p>
           <h1 className="text-xl font-bold">POS Admin</h1>
@@ -53,7 +54,7 @@ export default function AdminShell() {
           </button>
         </nav>
       </aside>
-      <main className="pb-28 md:ml-64 md:pb-0">
+      <main className="pb-28 md:ml-64 md:pb-0 print:m-0 print:p-0">
         <Outlet />
       </main>
     </div>

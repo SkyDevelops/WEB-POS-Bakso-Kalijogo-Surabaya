@@ -1,5 +1,6 @@
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { CheckCircle2, MessageCircle } from 'lucide-react'
+import { CheckCircle2, MessageCircle, UtensilsCrossed } from 'lucide-react'
+import { QRCodeSVG } from 'qrcode.react'
 import { restaurantProfile } from '../data.js'
 import { formatCurrency } from '../utils/formatCurrency.js'
 
@@ -46,6 +47,85 @@ export default function OrderSuccess() {
   const location = useLocation()
   const order = location.state?.order
   const sellerWhatsAppUrl = buildSellerWhatsAppUrl(order, orderCode)
+
+  if (order?.orderType === 'dine_in') {
+    const isCash = order.paymentMethod === 'Cash di Kasir'
+    return (
+      <section className="min-h-screen bg-[#f4efe2] px-3 py-5 sm:px-4 sm:py-8">
+        <div className="mx-auto max-w-lg rounded-lg border border-[#d8c8aa] bg-[#fffaf0] p-5 text-center shadow-sm sm:p-8">
+          <UtensilsCrossed className="mx-auto mb-4 text-[#2f6b4f]" size={40} />
+          <p className="text-sm font-bold uppercase tracking-wide text-[#8f6b2f]">Meja {order.tableNumber}</p>
+          <h1 className="mt-2 text-2xl font-black text-[#2f291f] sm:text-3xl">Pesanan Berhasil Dibuat</h1>
+          
+          {isCash ? (
+            <div className="mt-6">
+              <p className="mb-4 text-base leading-6 text-[#6d6252]">
+                Tunjukkan QR Code ini ke kasir untuk mengonfirmasi pesanan dan melakukan pembayaran tunai.
+              </p>
+              <div className="mx-auto flex w-fit flex-col items-center justify-center rounded-xl border-2 border-slate-800 bg-white p-5 shadow-sm">
+                <h2 className="mb-3 text-lg font-black text-slate-800">{orderCode}</h2>
+                <QRCodeSVG value={orderCode} size={180} level="M" />
+              </div>
+            </div>
+          ) : (
+            <div className="mt-6">
+              <p className="mb-4 text-base leading-6 text-[#6d6252]">
+                Pesanan Anda telah masuk dan segera diproses. Berikut struk online Anda.
+              </p>
+              <div className="rounded-lg border border-dashed border-[#d8c8aa] bg-[#f4efe2] p-4 text-left">
+                <div className="flex justify-between border-b border-[#d8c8aa] pb-3 text-sm">
+                  <span className="font-bold text-[#6d6252]">Status Pesanan</span>
+                  <strong className="text-[#2f6b4f]">{order.orderStatus}</strong>
+                </div>
+                <div className="flex justify-between border-b border-[#d8c8aa] py-3 text-sm">
+                  <span className="font-bold text-[#6d6252]">Pembayaran</span>
+                  <strong className="text-[#2f291f]">{order.paymentMethod}</strong>
+                </div>
+                <div className="flex justify-between py-3 text-sm">
+                  <span className="font-bold text-[#6d6252]">Kode Pesanan</span>
+                  <strong className="text-[#2f291f]">{orderCode}</strong>
+                </div>
+                <div className="mt-2 text-sm text-[#6d6252]">
+                  Silakan selesaikan pembayaran ke rekening / QRIS kasir. Kasir akan segera memproses pesanan Anda.
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="mt-8 rounded-lg bg-[#eadfca] p-4 text-left text-sm">
+            <h3 className="mb-3 font-black text-[#2f291f]">Detail Pesanan</h3>
+            <div className="space-y-2">
+              {order.items?.map((item) => (
+                <div key={item.id} className="flex justify-between gap-3 text-sm">
+                  <div>
+                    <span className="font-bold text-[#2f291f]">{item.name}</span>
+                    <p className="text-[#7a6f5c]">{formatCurrency(item.price)} x {item.qty}</p>
+                  </div>
+                  <strong className="text-[#2f291f]">{formatCurrency(item.subtotal)}</strong>
+                </div>
+              ))}
+            </div>
+            {order.note && (
+              <div className="mt-3 border-t border-[#d8c8aa] pt-3 text-sm">
+                <span className="font-bold text-[#6d6252]">Catatan: </span>
+                <span className="text-[#2f291f]">{order.note}</span>
+              </div>
+            )}
+            <div className="mt-3 flex items-center justify-between border-t border-[#d8c8aa] pt-3">
+              <span className="font-black text-[#2f291f]">Total Tagihan</span>
+              <strong className="text-lg text-[#2f291f]">{formatCurrency(order.totalPrice)}</strong>
+            </div>
+          </div>
+
+          <div className="mt-6 flex justify-center">
+            <Link to={`/meja/${order.tableNumber}`} className="w-full rounded-md bg-[#2f6b4f] px-5 py-3 text-sm font-bold text-[#fffaf0] hover:bg-[#20523b] sm:w-auto">
+              Kembali ke Menu
+            </Link>
+          </div>
+        </div>
+      </section>
+    )
+  }
 
   return (
     <section className="min-h-screen bg-[#f4efe2] px-3 py-5 sm:px-4 sm:py-8">
